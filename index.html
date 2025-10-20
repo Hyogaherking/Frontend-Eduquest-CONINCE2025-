@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>EduQuest - Login</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="particles-js"></div>
+
+  <main class="login-main">
+    <div class="login-container">
+      <!-- logo adicionada -->
+      <div class="logo-wrap">
+        <img src="Eduquest Logo.png" alt="EduQuest" class="login-logo" />
+      </div>
+
+      <h1>EduQuest</h1>
+      <p>Entrar</p>
+
+      <label for="email">Email</label>
+      <input id="email" type="email" placeholder="seu@eduquest.com" />
+
+      <label for="password">Senha</label>
+      <input id="password" type="password" placeholder="123456" />
+
+      <button onclick="login()">Entrar</button>
+
+      <p class="hint">Use os logins de teste:</p>
+      <ul class="hint-list">
+        <li>Professor — <b>prof@eduquest.com</b> / 123456</li>
+        <li>Aluno — <b>aluno@eduquest.com</b> / 123456</li>
+      </ul>
+    </div>
+  </main>
+
+  <script src="particles.js"></script>
+  <script src="particlesjs-config.json"></script>
+  <script src="auth.js"></script>
+</body>
+</html>

@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>EduQuest - Painel</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body onload="init()">
+  <div id="particles-js"></div>
+
+  <header class="topbar">
+    <div class="brand">
+      <h2>EduQuest</h2>
+    </div>
+    <div class="user-area">
+      <span id="userName">—</span>
+      <span id="userRoleBadge" class="role-badge">—</span>
+      <button onclick="logout()" class="btn small">Sair</button>
+    </div>
+  </header>
+
+  <main class="app-container">
+    <aside class="sidebar">
+      <section class="card">
+        <h3>Contadores</h3>
+        <p>XP: <span id="xp">0</span></p>
+        <p>Nível: <span id="level">1</span></p>
+        <p>Tarefas Aprovadas: <span id="approvedCount">0</span></p>
+      </section>
+
+      <section class="card">
+        <h3>Ranking (Alunos)</h3>
+        <ol id="rankingList"></ol>
+      </section>
+    </aside>
+
+    <section class="main-panel">
+      <div class="panel-header">
+        <div class="tabs">
+          <button id="tabCurrent" class="tab active" onclick="setViewMode('current')">Tarefas Atuais</button>
+          <button id="tabHistory" class="tab" onclick="setViewMode('history')">Histórico</button>
+        </div>
+
+        <div class="actions-right">
+          <button id="btnNewTask" class="btn" style="display:none" onclick="openTaskModal('create')">+ Nova Tarefa</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3 id="tasksTitle">Tarefas</h3>
+        <div id="tasksList"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Modal de criação / edição (reutilizável) -->
+  <div id="taskModal" class="modal hidden" aria-hidden="true">
+    <div class="modal-backdrop" onclick="closeTaskModal()"></div>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <header class="modal-header">
+        <h3 id="modalTitle">Nova Tarefa</h3>
+        <button class="btn outline tiny" onclick="closeTaskModal()">Fechar</button>
+      </header>
+
+      <div class="modal-body">
+        <form id="taskForm" onsubmit="event.preventDefault(); saveTaskFromModal();">
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="modalTaskTitle">Título da Tarefa</label>
+              <input id="modalTaskTitle" placeholder="Ex: Estudar Matemática - Capítulo 3" required />
+            </div>
+
+            <div class="form-group">
+              <label for="modalTaskDue">Prazo de Entrega</label>
+              <input id="modalTaskDue" type="date" required />
+            </div>
+
+            <div class="form-group wide">
+              <label for="modalTaskDesc">Descrição (opcional)</label>
+              <textarea id="modalTaskDesc" placeholder="Detalhes da tarefa, observações ou instruções..."></textarea>
+            </div>
+
+            <div class="form-group">
+              <label for="modalTaskAnexo">Anexo (PDF, PPT, DOC)</label>
+              <input id="modalTaskAnexo" type="file" accept=".pdf,.ppt,.pptx,.doc,.docx" />
+              <small class="muted">Opcional: envie o arquivo ou cole um link na descrição.</small>
+            </div>
+
+            <div class="form-group">
+              <label for="modalTaskXP">Quantidade de XP</label>
+              <input id="modalTaskXP" type="number" min="0" placeholder="Ex: 20" />
+              <small class="muted">XP atribuído ao aluno quando a tarefa for aprovada.</small>
+            </div>
+
+            <div class="form-group">
+              <label for="modalTaskMaxScore">Valor máximo (nota)</label>
+              <input id="modalTaskMaxScore" type="number" min="0" placeholder="Ex: 5 ou 10" />
+              <small class="muted">Se desejar adicionar nota, informe o máximo (ex: 5 ou 10). Deixe em branco para não usar nota.</small>
+            </div>
+
+            <div class="form-actions">
+              <button type="submit" class="btn" id="modalSaveBtn">Salvar</button>
+              <button type="button" class="btn outline" onclick="clearModalForm()">Limpar</button>
+            </div>
+          </div>
+          <input type="hidden" id="modalTaskId" />
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Mini modal de avaliação (professor) -->
+  <div id="evalModal" class="modal hidden" aria-hidden="true">
+    <div class="modal-backdrop" onclick="closeEvalModal()"></div>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="evalTitle" style="max-width:520px;">
+      <header class="modal-header">
+        <h3 id="evalTitle">Avaliar Submissão</h3>
+        <button class="btn outline tiny" onclick="closeEvalModal()">Fechar</button>
+      </header>
+
+      <div class="modal-body">
+        <form id="evalForm" onsubmit="event.preventDefault(); saveEvaluationFromModal();">
+          <div class="form-group">
+            <label for="evalScore">Nota (0 - <span id="evalMaxSpan">10</span>)</label>
+            <input id="evalScore" type="number" min="0" step="0.1" required />
+          </div>
+
+          <div class="form-group">
+            <label for="evalFeedback">Observações / Feedback</label>
+            <textarea id="evalFeedback" rows="4" placeholder="Escreva observações, correções ou elogios..."></textarea>
+          </div>
+
+          <div class="form-group">
+            <label>Elogio</label>
+            <div class="praise-buttons">
+              <button type="button" class="btn outline praise-btn" data-praise="1" onclick="setPraise(this)">Bom</button>
+              <button type="button" class="btn outline praise-btn" data-praise="2" onclick="setPraise(this)">Muito Bom</button>
+              <button type="button" class="btn outline praise-btn" data-praise="3" onclick="setPraise(this)">Excelente</button>
+              <button type="button" class="btn outline praise-btn" data-praise="4" onclick="setPraise(this)">Espetacular</button>
+            </div>
+          </div>
+
+          <div class="form-actions" style="margin-top:12px;">
+            <button type="submit" class="btn">Salvar Avaliação</button>
+            <button type="button" class="btn outline" onclick="closeEvalModal()">Cancelar</button>
+          </div>
+
+          <input type="hidden" id="evalTaskId" />
+          <input type="hidden" id="evalStudentEmail" />
+          <input type="hidden" id="evalPraiseLevel" value="0" />
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <script src="particles.js"></script>
+  <script src="particlesjs-config.json"></script>
+  <script src="auth.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
